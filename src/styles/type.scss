@@ -1,0 +1,323 @@
+// Typography + text colour layer (branch: typography-adm).
+// Heavy condensed display (Archivo), grotesk body (Bricolage Grotesque),
+// warm off-white text and an orange accent. Loaded after main.scss.
+
+:root {
+  --fg: #e9e4d9;
+  --muted: rgba(233, 228, 217, 0.56);
+  --dim: rgba(233, 228, 217, 0.32);
+  --line: rgba(233, 228, 217, 0.12);
+  --accent: #fd4d1a;
+  --pink: #fd4d1a;
+  --sans: 'Bricolage Grotesque Variable', 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Archivo Variable', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+}
+
+%display {
+  font-family: var(--display);
+  font-stretch: 66%;
+  font-weight: 800;
+}
+
+body { font-family: var(--sans); }
+.mono { letter-spacing: 0.16em; }
+
+// Display headings
+.display,
+.project__title,
+.exp__name,
+.loader__count,
+.stack__name,
+.work__marquee-inner { @extend %display; letter-spacing: -0.012em; }
+
+.display { line-height: 0.9; }
+.display em, .exp__name em, .project__subtitle { font-stretch: 100%; font-weight: 400; }
+
+.hero__name {
+  @extend %display;
+  font-size: clamp(5.4rem, 21vw, 24rem);
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  margin-left: -0.03em;
+}
+.hero__role { font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; }
+.hero__dash { color: var(--accent); }
+
+.identity__statement { font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+.identity__kicker { @extend %display; font-weight: 700; letter-spacing: 0; }
+
+.project__title { font-size: clamp(4.4rem, 12vw, 13.5rem); line-height: 0.86; margin-left: -0.02em; }
+.project__summary { font-weight: 400; letter-spacing: -0.02em; }
+.project__points li { font-size: 1rem; }
+
+.exp__name { font-size: clamp(2.4rem, 5vw, 5.4rem); line-height: 0.9; }
+
+.stack__row:hover .stack__name { font-stretch: 66%; font-style: normal; font-family: var(--display); color: var(--accent); }
+
+.contact__title {
+  @extend %display;
+  font-size: clamp(3.6rem, 13vw, 16rem);
+  line-height: 0.84;
+  letter-spacing: -0.01em;
+  em { font-stretch: 100%; text-shadow: 0 0 60px rgba(253, 77, 26, 0.35); }
+}
+.contact__value { font-weight: 500; }
+
+// Full-screen menu: uppercase condensed, orange on hover
+.menu__item button {
+  @extend %display;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  font-size: min(11.5vh, 16vw, 9.6rem);
+  line-height: 0.95;
+}
+.menu__item .menu__ghost em { font-family: var(--display); font-style: normal; font-weight: 800; }
+
+// Header wordmark
+.brand__logo {
+  @extend %display;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: baseline;
+}
+.brand__dot {
+  display: inline-block;
+  width: 0.3em;
+  height: 0.3em;
+  margin-left: 0.05em;
+  background: var(--accent);
+  border-radius: 50%;
+  transform-origin: center;
+  transition: transform 0.6s var(--ease);
+}
+.brand:hover .brand__dot { transform: scale(1.35); }
+// the header uses mix-blend-mode: difference; keep the dot its true colour
+.header .brand { isolation: isolate; }
+.header { mix-blend-mode: normal; }
+
+// Lab
+.lab__input input { @extend %display; letter-spacing: 0; }
+
+::selection { background: var(--accent); color: var(--bg); }
+
+// keep 'Close' fully visible in the menu button
+.menu-btn__label { min-width: 4.6em; }
+
+@media (max-width: 760px) {
+  .menu__item { gap: 14px; }
+  .menu__item::after { display: none; }
+  .menu__idx { width: 34px; }
+  .menu__item button { font-size: min(10vh, 14vw); }
+}
+
+// Experience: periods, roles, credentials
+.exp__row { grid-template-columns: 140px minmax(0, 1.15fr) minmax(0, 1fr) 170px; }
+.exp__idx { white-space: nowrap; }
+.exp__role {
+  display: block;
+  margin-top: 0.3em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-stretch: 100%;
+  font-weight: 400;
+  font-size: 0.4em;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+@media (max-width: 980px) {
+  .exp__row { grid-template-columns: 1fr; gap: 12px; }
+  .exp__row .exp__body, .exp__row .exp__tags { grid-column: 1; }
+  .exp__tags { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
+}
+
+.creds {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: clamp(64px, 14vh, 160px);
+  @media (max-width: 980px) { grid-template-columns: 1fr; }
+  &__label { display: block; color: var(--accent); margin-bottom: 14px; }
+  li {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--fg);
+  }
+}
+
+.contact__links { grid-template-columns: repeat(2, 1fr); @media (max-width: 980px) { grid-template-columns: 1fr; } }
+
+// solid fade behind the header so scrolling copy never collides with it
+.header {
+  background: linear-gradient(to bottom, rgba(9, 9, 9, 0.97) 0%, rgba(9, 9, 9, 0.92) 62%, rgba(9, 9, 9, 0));
+  padding-bottom: calc(var(--pad) * 1.5);
+  transition: background 0.4s;
+}
+.header:has(.menu-btn.is-open) { background: none; }
+
+
+// ── Automation theme ─────────────────────────────────────────
+// Workflow-editor dot grid behind everything (the particles float over it)
+body {
+  background-image: radial-gradient(rgba(233, 228, 217, 0.075) 1px, transparent 1.3px);
+  background-size: 26px 26px;
+  background-attachment: fixed;
+}
+
+// keep the type clearly in front of the particle field
+.hero__name, .display, .project__title, .contact__title, .identity__statement {
+  text-shadow: 0 0 40px rgba(9, 9, 9, 0.85), 0 0 2px rgba(9, 9, 9, 0.9);
+}
+.hero__intro, .identity__copy, .project__summary, .project__points, .exp__body, .lab__lede, .approach__lede {
+  text-shadow: 0 0 18px #090909, 0 0 4px #090909;
+}
+
+// Identity: portrait slot
+.identity__aside { display: flex; flex-direction: column; gap: 28px; }
+.portrait {
+  position: relative;
+  width: min(100%, 360px);
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  padding: 10px;
+  background: rgba(17, 17, 17, 0.7);
+  img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter 0.8s var(--ease); }
+  &:hover img { filter: grayscale(0); }
+  // the clip is 4:3 and already in the site's palette, so show it wider and in full colour
+  &--video {
+    width: min(100%, 520px);
+    aspect-ratio: 4 / 3;
+    video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  }
+  figcaption { position: absolute; left: 10px; bottom: -22px; color: var(--dim); }
+  &::before, &::after {
+    content: ''; position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--bg); border: 1px solid var(--accent); top: 50%; margin-top: -5px;
+  }
+  &::before { left: -5px; }
+  &::after { right: -5px; }
+}
+
+// Approach: the process as a workflow
+.approach__head {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 40px;
+  align-items: end;
+  margin-bottom: clamp(48px, 9vh, 110px);
+  @media (max-width: 980px) { grid-template-columns: 1fr; }
+}
+.approach__title { max-width: 11ch; }
+.approach__lede { color: var(--muted); max-width: 40ch; font-size: 1.05rem; }
+
+.flow {
+  --gap: 44px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap);
+  @media (max-width: 1180px) { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 56px; }
+  @media (max-width: 760px) { grid-template-columns: 1fr; --gap: 40px; }
+}
+.node {
+  position: relative;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(15, 15, 15, 0.82);
+  backdrop-filter: blur(4px);
+  transition: border-color 0.6s var(--ease), box-shadow 0.6s var(--ease);
+  &.is-live { border-color: rgba(253, 77, 26, 0.55); box-shadow: 0 0 0 1px rgba(253, 77, 26, 0.12), 0 18px 40px -20px rgba(253, 77, 26, 0.35); }
+  &:hover { border-color: var(--accent); }
+
+  &__port {
+    position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+    border-radius: 50%; background: var(--bg); border: 1px solid var(--dim);
+    transition: background 0.5s, border-color 0.5s;
+    &--in { left: -6px; }
+    &--out { right: -6px; }
+  }
+  &.is-live &__port { border-color: var(--accent); }
+  &.is-live &__port--out { background: var(--accent); }
+
+  &__step { display: flex; align-items: center; gap: 10px; color: var(--accent); margin-bottom: 18px; i { font-style: normal; color: var(--dim); } }
+  &__title { @extend %display; font-size: clamp(1.6rem, 2vw, 2.1rem); line-height: 0.95; letter-spacing: 0; margin-bottom: 12px; }
+  &__body { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+
+  // wire to the next node, with a data pulse travelling along it
+  &__wire {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: var(--gap);
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--dim) 0 4px, transparent 4px 8px);
+    overflow: visible;
+    b {
+      position: absolute; top: -2px; left: 0; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 10px var(--accent);
+      animation: pulseX 1.8s linear infinite;
+    }
+  }
+  @media (max-width: 1180px) and (min-width: 761px) {
+    &:nth-child(3n) .node__wire { display: none; }
+  }
+  @media (max-width: 760px) {
+    &__port--in { left: 50%; top: -6px; margin: 0 0 0 -5px; }
+    &__port--out { left: 50%; right: auto; top: auto; bottom: -6px; margin: 0 0 0 -5px; }
+    &__wire {
+      top: 100%; left: 50%; width: 1px; height: var(--gap);
+      background: repeating-linear-gradient(180deg, var(--dim) 0 4px, transparent 4px 8px);
+      b { left: -2px; top: 0; animation-name: pulseY; }
+    }
+  }
+}
+@keyframes pulseX { from { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { left: 100%; opacity: 0; } }
+@keyframes pulseY { from { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { top: 100%; opacity: 0; } }
+
+// Projects: media frames, stats, links, mini workflow
+.project__media {
+  margin: 0 0 clamp(28px, 5vh, 48px);
+  border: 1px solid var(--line);
+  background: #0f0f0f;
+  overflow: hidden;
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  &--web { aspect-ratio: 16 / 10; border-radius: 6px; padding-top: 22px; position: relative;
+    &::before { content: '• • •'; position: absolute; top: 4px; left: 10px; font-size: 10px; letter-spacing: 2px; color: var(--dim); }
+  }
+  &--automation { aspect-ratio: 16 / 9; border-radius: 10px; }
+  &--mobile { width: min(240px, 60%); aspect-ratio: 9 / 19.5; border-radius: 34px; padding: 8px; img { border-radius: 26px; } }
+}
+.project__stats {
+  display: flex;
+  gap: clamp(28px, 4vw, 56px);
+  margin: -8px 0 clamp(28px, 5vh, 48px);
+  div { display: flex; flex-direction: column-reverse; gap: 6px; }
+  dt { color: var(--dim); }
+  dd { @extend %display; font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 0.9; color: var(--accent); }
+}
+.project__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 11px 16px 10px;
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  transition: background 0.5s var(--ease), color 0.5s var(--ease);
+  .mono { color: inherit; }
+  &:hover { background: var(--accent); color: var(--bg); }
+}
+.mini-flow {
+  display: flex; flex-wrap: wrap; align-items: center; row-gap: 10px; margin-top: 22px;
+  &__step { display: inline-flex; align-items: center; }
+  &__node {
+    padding: 8px 10px 7px; border: 1px solid rgba(253, 77, 26, 0.5); border-radius: 6px;
+    color: var(--fg); background: rgba(253, 77, 26, 0.06); font-size: 10px;
+  }
+  &__wire {
+    position: relative; width: 22px; height: 1px; background: var(--accent);
+    &::after { content: ''; position: absolute; right: -1px; top: -3px; border: 3.5px solid transparent; border-left-color: var(--accent); border-right-width: 0; }
+  }
+}

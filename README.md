@@ -1,23 +1,46 @@
-# Personal Portfolio
+# Ahmet — Creative Developer Portfolio
 
-====================================
+React + TypeScript + Three.js + GSAP/ScrollTrigger + Lenis + SCSS.
 
-## Project Goal
+```bash
+npm install
+npm run dev            # local dev server
+npm run build          # type-check + production build → dist/
+npm run build:single   # one self-contained index.html → dist-single/
+```
 
-To create personal portfolio website in order to provide professional information about myself and present a showcase of my projects. It also represents me in digital platform.
+## Edit content
+All copy, projects, experience, credentials and contact links live in `src/content.ts`.
 
-## Challenges
+- **Project screenshots:** put an image in `public/projects/` and set `image: '/projects/<file>'` on the project.
+  `kind: 'mobile'` shows it in a phone frame, `'web'` in a browser frame.
+- **Portrait:** `public/me.webp`, set via `site.portrait` in `src/content.ts`.
+- **Accent colour:** change `$accent` in `src/styles/theme.scss` and the two `palette` colours in `src/main.tsx`.
 
-The real challenge for this project was to design the whole webpage in order to make it unique. I used my designing knowledge from courses I have been purchached.
+## Structure
+```
+src/
+  content.ts               all copy + project data
+  App.tsx                  wires the field to scroll (each [data-shape] block morphs it)
+  three/
+    shapes.ts              8 generative formations + per-shape placement/accent
+    shaders.ts             simplex-noise morph/disperse vertex shader, glow fragment
+    ParticleField.ts       persistent background system (morph, pointer repulsion, scroll spin)
+    PlaygroundSim.ts       interactive lab: text sampling, attract / repel / vortex, scatter / reform
+  components/              Loader, Header (+ fullscreen menu), Cursor, SectionIndicator,
+                           Hero, Identity, Work, Experience, Playground, Contact, SplitText
+  lib/scroll.ts            Lenis ↔ ScrollTrigger sync, scrollTo, lock
+  lib/anim.ts              reusable reveal helpers (masked words, hairlines, fades)
+  styles/main.scss         tokens, layout, responsive + reduced-motion rules
+```
 
-## Used Stacks
+## Adding a new formation
+1. Write a builder in `three/shapes.ts` returning `Float32Array(n*3)`, add it to `builders` and `shapeMeta`.
+2. Add the name to `ShapeName` in `content.ts`.
+3. Put `data-shape="yourShape"` on any section — the field morphs when it reaches the middle of the screen.
 
-- React
-- EmailJS
-- SASS
-- Context API
-
-## How to run this project
-
-In order to run this project in your local server, after cloning this repository use
-`npm install` for installing the dependencies and the `npm start` to load the page
+## Notes
+- Fonts (Archivo condensed, Bricolage Grotesque, Instrument Serif, JetBrains Mono) are bundled from Fontsource npm packages.
+- `prefers-reduced-motion`: no smooth scroll, no dispersal bursts, no spin, instant reveals.
+- Mobile: half the particles, lower pixel ratio, quieter shapes behind copy, touch-drag in the lab.
+- The lab only simulates while visible (IntersectionObserver); the field pauses when the tab is hidden.

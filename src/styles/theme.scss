@@ -1,0 +1,131 @@
+// Accent colour layer — loaded last. Change $accent here to re-theme the whole site.
+$accent: #ff2bd1;
+
+:root { --accent: #{$accent}; --pink: #{$accent}; }
+
+.no-webgl body { background: radial-gradient(60% 50% at 50% 40%, rgba($accent, 0.08), transparent 70%), var(--bg); }
+.menu { background: radial-gradient(50% 60% at 85% 100%, rgba($accent, 0.12), transparent 70%), #0c0c0c; }
+.cursor-ring.has-label { border-color: rgba($accent, 0.6); }
+.project__note { border-top-color: rgba($accent, 0.35); }
+.lab__stage { background: radial-gradient(60% 60% at 50% 50%, rgba($accent, 0.05), transparent 70%), rgba(12, 12, 12, 0.72); }
+.contact__title em { text-shadow: 0 0 60px rgba($accent, 0.35); }
+.node.is-live { border-color: rgba($accent, 0.55); box-shadow: 0 0 0 1px rgba($accent, 0.12), 0 18px 40px -20px rgba($accent, 0.35); }
+.mini-flow__node { border-color: rgba($accent, 0.5); background: rgba($accent, 0.06); }
+
+// ── Particles: let them pop (lighter vignette + grain over the canvas) ──
+.vignette { background: radial-gradient(120% 90% at 50% 50%, transparent 68%, rgba(0, 0, 0, 0.42) 100%); }
+.grain { opacity: 0.03; }
+
+// ── Project media: opposite side on desktop, in a device frame ──
+.project__media {
+  margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; overflow: visible; aspect-ratio: auto;
+}
+.project.has-media { gap: clamp(40px, 6vw, 120px); }
+.project.has-media .project__body { flex: 0 1 min(52%, 760px); width: auto; }
+.project--right .project__media { order: -1; }
+.device {
+  position: relative;
+  flex: none;
+  align-self: center;
+  margin: 0 auto;
+  transition: transform 1.1s var(--ease);
+  img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+}
+.project--left .device { transform: perspective(1400px) rotateY(-9deg) rotateX(2deg); }
+.project--right .device { transform: perspective(1400px) rotateY(9deg) rotateX(2deg); }
+.device:hover { transform: perspective(1400px) rotateY(0) rotateX(0) translateY(-6px); }
+
+// phone
+.device--phone {
+  width: clamp(230px, 19vw, 300px);
+  aspect-ratio: 9 / 19.5;
+  padding: 11px;
+  border-radius: 50px;
+  background: linear-gradient(150deg, #2c2c2e, #0c0c0d 38%, #1b1b1d 70%, #2a2a2c);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 0 0 2px #050505,
+    0 50px 90px -35px rgba(0, 0, 0, 0.95),
+    0 0 80px -20px rgba($accent, 0.45);
+  // side buttons
+  &::before, &::after { content: ''; position: absolute; width: 3px; border-radius: 2px; background: #2a2a2c; }
+  &::before { right: -3px; top: 24%; height: 70px; }
+  &::after { left: -3px; top: 18%; height: 44px; box-shadow: 0 64px 0 #2a2a2c; }
+  .device__screen {
+    position: relative; height: 100%; overflow: hidden;
+    border-radius: 40px; background: #000;
+    // dynamic island
+    &::before {
+      content: ''; position: absolute; z-index: 2; top: 9px; left: 50%;
+      width: 31%; height: 22px; transform: translateX(-50%);
+      border-radius: 20px; background: #000;
+    }
+  }
+}
+
+// browser window
+.device--browser {
+  width: min(42vw, 640px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #121212;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 50px 90px -35px rgba(0, 0, 0, 0.95),
+    0 0 80px -24px rgba($accent, 0.4);
+  .device__screen { aspect-ratio: 16 / 10; overflow: hidden; background: #0b0b0b; }
+}
+// no frame: the image already carries its own mockups
+.device--bare {
+  width: min(46vw, 700px);
+  .device__screen { overflow: visible; }
+  img { height: auto; object-fit: contain; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 40px rgba($accent, 0.18)); }
+}
+.device__bar {
+  display: flex; align-items: center; gap: 7px;
+  height: 36px; padding: 0 14px;
+  background: #1b1b1b; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3a; }
+  i:first-child { background: $accent; }
+}
+.device__url {
+  margin: 0 auto; padding: 5px 16px; border-radius: 6px;
+  background: #0e0e0e; color: var(--dim); font-size: 10px;
+  max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+// tablet / phone: stack the media under the copy, flat
+@media (max-width: 980px) {
+  .project.has-media { flex-direction: column; align-items: stretch; gap: 48px; }
+  .project.has-media .project__body { flex: none; width: 100%; }
+  .project--right .project__media { order: 0; }
+  .project--left .device, .project--right .device { transform: none; }
+  .device--phone { width: min(250px, 66vw); }
+  .device--browser, .device--bare { width: 100%; }
+}
+
+// ── Hero: name on two lines at left, clip on the right ──
+.hero__title { align-items: flex-start; }
+.hero__name {
+  font-size: clamp(5.4rem, min(13.5vw, 23vh), 16rem);
+  line-height: 0.84;
+  .mask { display: block; width: fit-content; }
+}
+.hero__dash { margin-top: 0.4em; }
+.hero__video {
+  left: 46%;
+  opacity: 0.9;
+  -webkit-mask-image: radial-gradient(60% 64% at 58% 46%, #000 42%, transparent 100%);
+  mask-image: radial-gradient(60% 64% at 58% 46%, #000 42%, transparent 100%);
+  video { object-position: 50% 35%; }
+}
+// stacked on narrow screens: back to a faint full-bleed backdrop
+@media (max-width: 980px) {
+  .hero__video {
+    left: 0;
+    opacity: 0.42;
+    -webkit-mask-image: radial-gradient(70% 75% at 55% 45%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(70% 75% at 55% 45%, #000 35%, transparent 100%);
+  }
+}
