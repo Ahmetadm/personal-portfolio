@@ -9,11 +9,6 @@ import './styles/type.scss';
 import './styles/theme.scss';
 import './styles/brand.scss';
 import './styles/playground.scss';
-import { palette } from './three/ParticleField';
-
-// particle accent colours for the background field
-palette.accent.set('#ff2bd1');
-palette.hot.set('#ff8be6');
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);

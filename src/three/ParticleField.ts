@@ -7,8 +7,8 @@ import { mulberry32 } from './shapes';
 
 export const palette = {
   base: new THREE.Color('#ece6df'),
-  accent: new THREE.Color('#fd4d1a'),
-  hot: new THREE.Color('#ff9466'),
+  accent: new THREE.Color('#ff2bd1'),
+  hot: new THREE.Color('#ff8be6'),
 };
 
 interface Options {

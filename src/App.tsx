@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ShapeName } from './content';
-import { ParticleField } from './three/ParticleField';
+import type { ParticleField } from './three/ParticleField';
 import { initScroll, onScrollVelocity, ScrollTrigger } from './lib/scroll';
 import { useIsMobile, useReducedMotion } from './hooks/useMedia';
 import { Loader } from './components/Loader';
@@ -22,18 +22,27 @@ export default function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const field = useRef<ParticleField>();
 
-  // The persistent background particle field
+  const revealed = useRef(false);
+
+  // The persistent background particle field. three.js is loaded on demand so the page
+  // (and its text) paints first; if the loader finished before it arrived, fade it in now.
   useEffect(() => {
-    let f: ParticleField;
-    try {
-      f = new ParticleField(canvas.current!, { reducedMotion, isMobile });
-    } catch {
-      document.documentElement.classList.add('no-webgl');
-      return;
-    }
-    field.current = f;
-    const off = onScrollVelocity((v) => f.setScrollVelocity(v));
-    return () => { off(); f.dispose(); field.current = undefined; };
+    let f: ParticleField | undefined;
+    let off = () => {};
+    let cancelled = false;
+    import('./three/ParticleField').then(({ ParticleField }) => {
+      if (cancelled) return;
+      try {
+        f = new ParticleField(canvas.current!, { reducedMotion, isMobile });
+      } catch {
+        document.documentElement.classList.add('no-webgl');
+        return;
+      }
+      field.current = f;
+      off = onScrollVelocity((v) => f!.setScrollVelocity(v));
+      if (revealed.current) f.reveal(0);
+    });
+    return () => { cancelled = true; off(); f?.dispose(); field.current = undefined; };
   }, [reducedMotion, isMobile]);
 
   useEffect(() => { initScroll(reducedMotion); }, [reducedMotion]);
@@ -73,6 +82,7 @@ export default function App() {
   const onLoaded = useCallback(() => {
     setLoaded(true);
     document.documentElement.classList.add('is-loaded');
+    revealed.current = true;
     field.current?.reveal(0);
     ScrollTrigger.refresh();
   }, []);
