@@ -1,5 +1,5 @@
 // Typography + text colour layer (branch: typography-adm).
-// Heavy condensed display (Archivo), grotesk body (Bricolage Grotesque),
+// Display / body type scale and text colour (fonts are set in brand.scss),
 // warm off-white text and an orange accent. Loaded after main.scss.
 
 :root {
@@ -9,8 +9,8 @@
   --line: rgba(233, 228, 217, 0.12);
   --accent: #fd4d1a;
   --pink: #fd4d1a;
-  --sans: 'Bricolage Grotesque Variable', 'Helvetica Neue', Arial, sans-serif;
-  --display: 'Archivo Variable', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --sans: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Unbounded Variable', 'Arial Black', sans-serif;
 }
 
 %display {

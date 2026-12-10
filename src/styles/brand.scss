@@ -1,0 +1,50 @@
+// ─────────────────────────────────────────────────────────────
+//  Brand layer — Ahmet's own type system, loaded after theme.scss.
+//  Wide geometric display (Unbounded), neutral grotesk body (Inter Tight),
+//  IBM Plex Mono for system labels. No italic serif anywhere: accents are
+//  a light weight of the same face in magenta.
+// ─────────────────────────────────────────────────────────────
+:root {
+  --display: 'Unbounded Variable', 'Arial Black', sans-serif;
+  --sans: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  // anything still asking for the serif gets the body face, upright
+  --serif: var(--sans);
+}
+// only upright faces are loaded — never fake an italic
+html { font-synthesis: none; }
+
+em { color: var(--accent); }
+.display em, .hero__role em, .identity__statement em, .contact__title em, .project__subtitle {
+  font-family: var(--display);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+.mono { letter-spacing: 0.12em; font-weight: 500; }
+
+// Unbounded is far wider than the old condensed face: rescale the big type
+.contact__title {
+  font-size: clamp(2.4rem, 7vw, 8.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  max-width: 15ch;
+}
+
+// no giant ghost index numbers behind projects
+.project__num { display: none; }
+
+// display sizes, rescaled for the wider face (≈ 0.6× the condensed sizes)
+.display { font-size: clamp(2rem, 5.4vw, 6rem); }
+.project__title { font-size: clamp(2.4rem, 6.2vw, 7.2rem); line-height: 0.95; }
+.exp__name { font-size: clamp(1.6rem, 3.2vw, 3.4rem); }
+.stack__name { font-size: clamp(1.2rem, 2.2vw, 2.1rem); }
+.menu__item button { font-size: min(8vh, 10vw, 6.4rem); }
+.loader__count { font-size: clamp(3.4rem, 10vw, 9rem); }
+.work__marquee-inner { font-size: clamp(2.6rem, 7vw, 8rem); }
+// a long word must never push the copy column off screen
+.project__body { min-width: 0; }
+.project__title, .display, .exp__name { overflow-wrap: anywhere; }
+// step cards are narrow: their titles use the body face, which is far narrower than Unbounded
+.node__title { font-family: var(--sans); font-weight: 650; font-size: clamp(1.05rem, 1.35vw, 1.45rem); line-height: 1.1; letter-spacing: -0.01em; }
+// phones: the wide face needs the name sized to the screen, not a fixed minimum
+@media (max-width: 980px) { .hero__name { font-size: 20vw; } }

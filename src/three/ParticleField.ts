@@ -59,7 +59,7 @@ export class ParticleField {
 
   constructor(canvas: HTMLCanvasElement, opts: Options) {
     this.opts = opts;
-    this.count = opts.isMobile ? 7000 : 16000;
+    this.count = opts.isMobile ? 6000 : 12000;
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setClearColor(0x000000, 0);
@@ -106,6 +106,8 @@ export class ParticleField {
         uColorBase: { value: palette.base },
         uColorAccent: { value: palette.accent },
         uColorHot: { value: palette.hot },
+        uClip: { value: new THREE.Vector4(-1e4, -1e4, 1e4, 1e4) },
+        uViewH: { value: 1 },
       },
     });
 
@@ -205,6 +207,7 @@ export class ParticleField {
     to.needsUpdate = true;
 
     this.current = name;
+    this.freeSpot = null;
     this.morphTween?.kill();
     u.uMix.value = 0;
     const dur = this.opts.reducedMotion ? 1.2 : 2.2;
@@ -213,7 +216,7 @@ export class ParticleField {
     gsap.to(u.uAccent, { value: meta.accent, duration: dur });
     // on narrow screens shapes sit behind copy, so keep them quieter there
     gsap.to(u.uOpacity, { value: this.opacityFor(name), duration: dur, overwrite: 'auto' });
-    if (!this.anchor) this.applyPlacement(name, dur);
+    if (!this.tracking()) this.applyPlacement(name, dur);
 
     if (meta.face !== undefined) {
       // swing to the nearest equivalent of the preferred viewing angle
@@ -247,25 +250,118 @@ export class ParticleField {
     if (!this.anchor) return null;
     const w = window.innerWidth, h = window.innerHeight;
     const r = this.anchor.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > h || r.width === 0) return null;
+    if (r.bottom < 0 || r.top > h || r.width === 0) {
+      this.clipTarget.set(-1e4, -1e4, 1e4, 1e4);
+      return null;
+    }
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     // a wider gap sideways: rotation and perspective push formations out further horizontally
     const mx = 72, my = 28;
     let hw = r.width / 2 + Math.min(w * 0.2, 320);
     let hh = r.height / 2 + h * 0.3;
+    // the copy's side of the image is off limits: particles are faded out past it (see uClip)
+    const clip = this.clipTarget.set(-1e4, -1e4, 1e4, 1e4);
+    const gap = 24;
     for (const el of this.avoid) {
       const a = el.getBoundingClientRect();
       if (a.width === 0) continue;
       const besideX = a.left >= r.right - 1 || a.right <= r.left + 1;
       const besideY = a.top >= r.bottom - 1 || a.bottom <= r.top + 1;
-      if (besideX) hw = Math.min(hw, (a.left >= r.right - 1 ? a.left - cx : cx - a.right) - mx);
-      else if (besideY) hh = Math.min(hh, (a.top >= r.bottom - 1 ? a.top - cy : cy - a.bottom) - my);
+      if (besideX) {
+        hw = Math.min(hw, (a.left >= r.right - 1 ? a.left - cx : cx - a.right) - mx);
+        if (a.left >= r.right - 1) clip.z = Math.min(clip.z, a.left - gap);
+        else clip.x = Math.max(clip.x, a.right + gap);
+      } else if (besideY) {
+        hh = Math.min(hh, (a.top >= r.bottom - 1 ? a.top - cy : cy - a.bottom) - my);
+        if (a.top >= r.bottom - 1) clip.w = Math.min(clip.w, a.top - gap);
+        else clip.y = Math.max(clip.y, a.bottom + gap);
+      }
     }
-    // world units per CSS pixel on the z = 0 plane
-    const k = (2 * this.camera.position.z * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / h;
+    const k = this.worldPerPx();
     const SPAN = 5.4; // rough diameter of a formation at scale 1, incl. rotation and depth
     const s = Math.max(0.2, Math.min((2 * hw * k) / SPAN, (2 * hh * k) / SPAN));
     return { x: (cx - w / 2) * k, y: -(cy - h / 2) * k, s };
+  }
+
+  /** Placement follows the page (an image, or free space around copy) instead of a fixed spot. */
+  private tracking() {
+    return !!this.anchor || this.avoid.length > 0;
+  }
+
+  /**
+   * For blocks with copy but no image: keep the formation at its usual spot if that is
+   * clear of every avoid element; otherwise move it to the nearest clear space, shrinking
+   * it to fit. Each candidate's radius is its distance to the nearest piece of copy.
+   */
+  private freePlacement() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const k = this.worldPerPx();
+    const SPAN = 5.4;
+    const home = this.placementFor(this.current);
+    const hx = w / 2 + home.x / k, hy = h / 2 - home.y / k;
+    const r0 = (home.s * SPAN) / 2 / k;
+    const rects = this.avoidRects().filter((a) => a.bottom > -h * 0.2 && a.top < h * 1.2);
+    const margin = 32;
+    const clear = (x: number, y: number) => {
+      let d = r0;
+      for (const a of rects) {
+        const dx = Math.max(a.left - x, 0, x - a.right), dy = Math.max(a.top - y, 0, y - a.bottom);
+        d = Math.min(d, Math.hypot(dx, dy) - margin);
+      }
+      // may bleed off the screen edge a little, never most of the way
+      d = Math.min(d, x + r0 * 0.35, w - x + r0 * 0.35, y + r0 * 0.35, h - y + r0 * 0.35);
+      return d;
+    };
+    let best = { x: hx, y: hy, r: clear(hx, hy), score: -Infinity };
+    if (best.r < r0 * 0.9) {
+      const step = Math.max(32, Math.min(w, h) / 14);
+      for (let y = step / 2; y < h; y += step)
+        for (let x = step / 2; x < w; x += step) {
+          const r = clear(x, y);
+          if (r < r0 * 0.3) continue;
+          // big enough beats close to home, but home still pulls
+          const score = r / r0 - (Math.hypot(x - hx, y - hy) / Math.max(w, h)) * 0.9;
+          if (score > best.score) best = { x, y, r, score };
+        }
+      // hysteresis: don't hop between two near-equal spots while scrolling
+      if (this.freeSpot && best.score - this.freeSpot.score < 0.08) {
+        const r = clear(this.freeSpot.x, this.freeSpot.y);
+        if (r >= r0 * 0.3) best = { ...this.freeSpot, r, score: this.freeSpot.score };
+      }
+      // nowhere clear (e.g. a phone full of copy): stay home as quiet background
+      if (best.score === -Infinity) { this.freeSpot = null; return home; }
+      this.freeSpot = best;
+    } else this.freeSpot = null;
+    const r = Math.max(r0 * 0.3, best.r);
+    return { x: (best.x - w / 2) * k, y: -(best.y - h / 2) * k, s: (2 * r * k) / SPAN };
+  }
+  private freeSpot: { x: number; y: number; score: number } | null = null;
+  private clipTarget = new THREE.Vector4(-1e4, -1e4, 1e4, 1e4);
+
+  /** Headings and paragraphs are measured by their actual lines of text (their boxes span the full row). */
+  private avoidRects() {
+    const out: DOMRect[] = [];
+    // the fixed header is copy on every screen
+    for (const el of document.querySelectorAll('.header > *')) {
+      const r = el.getBoundingClientRect();
+      if (r.width) out.push(r);
+    }
+    for (const el of this.avoid) {
+      if (/^(H[1-6]|P)$/.test(el.tagName)) {
+        this.range.selectNodeContents(el);
+        for (const r of this.range.getClientRects()) if (r.width > 1) out.push(r);
+      } else {
+        const r = el.getBoundingClientRect();
+        if (r.width) out.push(r);
+      }
+    }
+    return out;
+  }
+  private range = document.createRange();
+
+  /** world units per CSS pixel on the z = 0 plane */
+  private worldPerPx() {
+    return (2 * this.camera.position.z * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / window.innerHeight;
   }
 
   private applyPlacement(name: ShapeName, dur: number) {
@@ -305,9 +401,10 @@ export class ParticleField {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.material.uniforms.uPixelRatio.value = pr;
+    this.material.uniforms.uViewH.value = h;
     this.sparkleMaterial.uniforms.uPixelRatio.value = pr;
     this.sparkleMaterial.uniforms.uAspect.value = w / h;
-    if (!this.anchor) this.applyPlacement(this.current, 0);
+    if (!this.tracking()) this.applyPlacement(this.current, 0);
   };
 
   private loop = () => {
@@ -330,9 +427,10 @@ export class ParticleField {
     su.uTime.value = u.uTime.value;
     su.uScroll.value = window.scrollY / window.innerHeight;
 
-    // follow the anchor image; fall back to the formation's own spot while it's off screen
-    if (this.anchor) {
-      const t = this.anchorPlacement() ?? this.placementFor(this.current);
+    // follow the anchor image (or the free space around copy); fall back to the
+    // formation's own spot while the image is off screen
+    if (this.tracking()) {
+      const t = this.anchor ? this.anchorPlacement() ?? this.placementFor(this.current) : this.freePlacement();
       if (!this.anchored) {
         gsap.killTweensOf(this.group.position);
         gsap.killTweensOf(this.group.scale);
@@ -348,6 +446,12 @@ export class ParticleField {
       this.anchored = false;
       this.applyPlacement(this.current, rm ? 1.2 : 2.2);
     }
+
+    // clip window: snap open/closed edges, ease the ones that move with the page
+    if (!this.anchor) this.clipTarget.set(-1e4, -1e4, 1e4, 1e4);
+    const cl = u.uClip.value as THREE.Vector4;
+    const ease = (cur: number, to: number) => (Math.abs(to) > 5e3 || Math.abs(cur) > 5e3 ? to : cur + (to - cur) * Math.min(1, dt * 10));
+    cl.set(ease(cl.x, this.clipTarget.x), ease(cl.y, this.clipTarget.y), ease(cl.z, this.clipTarget.z), ease(cl.w, this.clipTarget.w));
 
     // idle spin + scroll-velocity spin + parallax tilt
     const meta = shapeMeta[this.current];

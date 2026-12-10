@@ -38,7 +38,7 @@ export function Identity({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section className="identity section" id="identity" ref={root} data-shape="identity,helix" data-chapter="Identity" data-idx="01">
       <div className="section__label mono" data-fade>
-        <span>(01)</span><span>Identity</span><span className="rule" data-line />
+        <span>node_01</span><span>Identity</span><span className="rule" data-line />
       </div>
 
       <SplitText as="h2" className="identity__kicker display" text="Who *I* am" data-shape-avoid />

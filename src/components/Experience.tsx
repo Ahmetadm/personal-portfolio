@@ -28,7 +28,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section className="exp section" id="experience" ref={root} data-shape="experience,wave" data-chapter="Experience" data-idx="03">
       <div className="section__label mono" data-fade>
-        <span>(03)</span><span>Experience</span><span className="rule" data-line />
+        <span>node_04</span><span>Experience</span><span className="rule" data-line />
         <span>Since 2019</span>
       </div>
       <div className="exp__intro">

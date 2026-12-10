@@ -40,19 +40,19 @@ export function Approach({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section className="approach section" id="approach" ref={root} data-shape="cube,galaxy" data-chapter="Approach" data-idx="01">
       <div className="section__label mono" data-fade>
-        <span>(01)</span><span>How I work</span><span className="rule" data-line />
+        <span>node_02</span><span>How I work</span><span className="rule" data-line />
         <span>Problem → Solution</span>
       </div>
 
       <div className="approach__head">
-        <SplitText as="h2" className="approach__title display" text="Every project is a *workflow.*" />
-        <p className="approach__lede" data-fade>
+        <SplitText as="h2" className="approach__title display" text="Every project is a *workflow.*" data-shape-avoid />
+        <p className="approach__lede" data-fade data-shape-avoid>
           I’m not only a web developer — I’m a problem solver. I start from the problem, not the stack, then
           connect whatever it takes: web, mobile, backend or automation.
         </p>
       </div>
 
-      <ol className="flow">
+      <ol className="flow" data-shape-avoid>
         {approach.map((a, i) => (
           <li className={`node ${reducedMotion ? 'is-live' : ''}`} key={a.step}>
             <span className="node__port node__port--in" aria-hidden="true" />

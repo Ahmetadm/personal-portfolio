@@ -89,6 +89,10 @@ uniform vec3 uColorBase;
 uniform vec3 uColorAccent;
 uniform vec3 uColorHot;
 uniform float uOpacity;
+// visible window in CSS px from the top-left (x0, y0, x1, y1); particles fade out past it
+uniform vec4 uClip;
+uniform float uViewH;
+uniform float uPixelRatio;
 
 varying float vAccent;
 varying float vAlpha;
@@ -98,45 +102,17 @@ void main(){
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
   if (d > 0.5) discard;
+  vec2 p = vec2(gl_FragCoord.x, uViewH * uPixelRatio - gl_FragCoord.y) / uPixelRatio;
+  float f = 28.0;
+  float clip = smoothstep(uClip.x - f, uClip.x + f, p.x) * (1.0 - smoothstep(uClip.z - f, uClip.z + f, p.x))
+             * smoothstep(uClip.y - f, uClip.y + f, p.y) * (1.0 - smoothstep(uClip.w - f, uClip.w + f, p.y));
+  if (clip < 0.003) discard;
   float core = smoothstep(0.5, 0.0, d);
   float glow = pow(core, 1.8) + pow(core, 6.0) * 0.8;
   vec3 col = mix(uColorBase, uColorAccent, vAccent);
   col = mix(col, uColorHot, vHeat * 0.85);
   col += vec3(pow(core, 10.0) * 0.55);
-  gl_FragColor = vec4(col, min(1.0, glow * vAlpha * uOpacity * 1.65));
-}`;
-
-export const playVertex = /* glsl */ `
-attribute float aSpeed;
-attribute float aRand;
-uniform float uPixelRatio;
-uniform float uSize;
-uniform float uTime;
-varying float vSpeed;
-varying float vRand;
-void main(){
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_Position = projectionMatrix * mv;
-  float tw = 0.8 + 0.2 * sin(uTime * 2.0 + aRand * 30.0);
-  gl_PointSize = uSize * uPixelRatio * tw * (0.7 + aRand * 0.6) * (1.0 + clamp(aSpeed * 0.08, 0.0, 0.9));
-  vSpeed = aSpeed; vRand = aRand;
-}`;
-
-export const playFragment = /* glsl */ `
-uniform vec3 uColorBase;
-uniform vec3 uColorAccent;
-uniform vec3 uColorHot;
-varying float vSpeed;
-varying float vRand;
-void main(){
-  vec2 c = gl_PointCoord - 0.5;
-  float d = length(c);
-  if (d > 0.5) discard;
-  float a = pow(smoothstep(0.5, 0.0, d), 1.7);
-  float heat = clamp(vSpeed * 0.12, 0.0, 1.0);
-  vec3 col = mix(uColorBase, uColorAccent, step(0.9, vRand));
-  col = mix(col, uColorHot, heat);
-  gl_FragColor = vec4(col, a * (0.85 + heat * 0.15));
+  gl_FragColor = vec4(col, min(1.0, glow * vAlpha * uOpacity * 1.65) * clip);
 }`;
 
 // Parallax sparkles: screen-space stars in depth layers. Nearer ones are bigger, brighter

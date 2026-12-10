@@ -61,10 +61,10 @@ export function Hero({ loaded, reducedMotion }: { loaded: boolean; reducedMotion
         </div>
       )}
       <div className="hero__meta mono" data-hero-fade>
-        <span>(00)</span>
-        <span>Index</span>
+        <span>node_00</span>
+        <span>Start</span>
         <span className="hero__meta-line" />
-        <span>Portfolio © {site.year}</span>
+        <span>Open to projects · {site.year}</span>
       </div>
 
       <h1 className="hero__title">
@@ -81,7 +81,7 @@ export function Hero({ loaded, reducedMotion }: { loaded: boolean; reducedMotion
           <span>to explore</span>
         </div>
         <div className="hero__hint mono" data-hero-fade>
-          <span className="dot-accent" /> Move through the field
+          <span className="dot-accent" /> Move your cursor through the particles
         </div>
       </div>
     </section>

@@ -5,7 +5,7 @@ export const site = {
   name: 'Ahmet Adm',
   role: 'Software Engineer & *Problem* Solver',
   intro:
-    'I solve problems with software — web platforms, mobile apps and automations that connect the tools a business already runs on.',
+    'I solve problems with software — web platforms, mobile apps, AI tools and automations: whatever the problem actually needs.',
   year: new Date().getFullYear(),
   portrait: '/me.webp' as string | undefined,
   // A looping clip shown in place of the portrait (portraitVideo.poster doubles as the still)
@@ -73,32 +73,10 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: 'holzer',
-    shape: 'automation',
-    kind: 'web',
-    index: '01',
-    title: 'Holzer',
-    subtitle: 'Druck und Medien',
-    kicker: 'Internal client system · In progress',
-    summary:
-      'Rebuilding the internal system that Holzer Druck und Medien — a print and media house in Weiler im Allgäu, Germany — uses to work with its clients.',
-    listLabel: 'What I’m building',
-    points: [
-      'A new platform replacing their existing internal client system',
-      'NestJS and TypeORM on the backend, React on the frontend',
-      'Containerised with Docker',
-    ],
-    tags: ['NestJS', 'TypeORM', 'React', 'Docker'],
-    flow: ['React', 'NestJS API', 'TypeORM', 'Database'],
-    note: 'Current project',
-    links: [{ label: 'druckerei-holzer.de', href: 'https://druckerei-holzer.de/' }],
-    align: 'left',
-  },
-  {
     id: 'aduvi',
     shape: 'aduvi',
     kind: 'web',
-    index: '02',
+    index: '01',
     title: 'Aduvi',
     kicker: 'Business management platform',
     summary:
@@ -115,14 +93,14 @@ export const projects: Project[] = [
     tags: ['React', 'TypeScript', '@dnd-kit', 'Tiptap', 'Stripe'],
     image: '/projects/aduvi.webp',
     links: [{ label: 'aduvi.com', href: 'https://aduvi.com/' }],
-    note: 'Software Engineer · September 2023 — present',
+    note: 'Software Engineer at Technoperia · September 2023 — present',
     align: 'right',
   },
   {
     id: 'lunex',
     shape: 'lunex',
     kind: 'web',
-    index: '03',
+    index: '02',
     title: 'LUNEX',
     subtitle: 'University Website Rebuild',
     kicker: 'Headless CMS website',
@@ -147,7 +125,7 @@ export const projects: Project[] = [
     id: 'pabau',
     shape: 'pabau',
     kind: 'web',
-    index: '04',
+    index: '03',
     title: 'Pabau',
     subtitle: 'Clinic Software',
     kicker: 'Clinic management platform',
@@ -166,6 +144,31 @@ export const projects: Project[] = [
     links: [{ label: 'pabau.com', href: 'https://pabau.com/' }],
     note: 'Fullstack React Developer · 2019 — 2023',
     align: 'right',
+  },
+  {
+    id: 'turbofolio',
+    shape: 'cube',
+    kind: 'web',
+    index: '04',
+    title: 'Turbofolio',
+    subtitle: 'Portfolio Builder',
+    kicker: 'My own product · SaaS',
+    summary:
+      'A no-code portfolio builder for developers and designers who want a fast, SEO-friendly portfolio without building one from scratch.',
+    listLabel: 'What I built',
+    points: [
+      'A dashboard to add projects, skills and personal details',
+      'Modern themes to customise how each portfolio looks',
+      'SEO-optimised public pages, plus messages from visitors straight to the owner',
+      'Paid plans with PayPal integration',
+    ],
+    tags: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Tailwind'],
+    image: '/projects/turbofolio.webp',
+    links: [
+      { label: 'turbofolio.dev', href: 'https://www.turbofolio.dev' },
+      { label: 'Example portfolio', href: 'https://turbofolio.dev/ahmetadm' },
+    ],
+    align: 'left',
   },
   {
     id: 'heroic',
@@ -189,7 +192,7 @@ export const projects: Project[] = [
     image: '/projects/heroic.webp',
     note: 'Structured, rule-based programming — not AI-generated.',
     links: [{ label: 'App Store', href: 'https://apps.apple.com/sa/app/heroic-progressive-overload/id6773124856' }],
-    align: 'left',
+    align: 'right',
   },
   {
     id: 'pounce',
@@ -215,7 +218,50 @@ export const projects: Project[] = [
       { value: '4.6★', label: 'App Store rating' },
     ],
     links: [{ label: 'App Store', href: 'https://apps.apple.com/tr/app/pounce-bounce-up/id6780636217' }],
+    align: 'left',
+  },
+  {
+    id: 'slips',
+    shape: 'helix',
+    kind: 'web',
+    index: '07',
+    title: 'Bank Slips',
+    subtitle: 'AI Data Entry',
+    kicker: 'AI document processing · Banking',
+    summary:
+      'A product for a bank that reads handwritten payment slips with AI, instead of operators deciphering the handwriting and typing every field into the bank’s software by hand.',
+    listLabel: 'My role',
+    points: [
+      'Product manager: owned the product from the problem to delivery',
+      'Worked closely with the client and the team to define what the bank needed — and made sure we delivered it',
+      'Built with React on the frontend, a Python backend, Gemini on Google Vertex AI and Docker',
+      'The result: operators review exceptions instead of retyping every slip',
+    ],
+    tags: ['React', 'Python', 'Vertex AI', 'Gemini', 'Docker'],
+    flow: ['Scanned slip', 'Gemini · Vertex AI', 'Validation', 'Bank software'],
+    note: 'Product Manager · client under NDA, the bank isn’t named',
     align: 'right',
+  },
+  {
+    id: 'holzer',
+    shape: 'automation',
+    kind: 'web',
+    index: '08',
+    title: 'Holzer',
+    subtitle: 'Druck und Medien',
+    kicker: 'Internal client system · In progress',
+    summary:
+      'Rebuilding the internal system that Holzer Druck und Medien — a print and media house in Weiler im Allgäu, Germany — uses to work with its clients.',
+    listLabel: 'What I’m building',
+    points: [
+      'A new platform replacing their existing internal client system',
+      'NestJS and TypeORM on the backend, React on the frontend',
+      'Containerised with Docker',
+    ],
+    tags: ['NestJS', 'TypeORM', 'React', 'Docker'],
+    flow: ['React', 'NestJS API', 'TypeORM', 'Database'],
+    note: 'Current project',
+    align: 'left',
   },
 ];
 
@@ -232,10 +278,10 @@ export const experience: Role[] = [
   {
     index: '01',
     period: '2023 — Present',
-    company: 'Aduvi',
+    company: 'Technoperia',
     role: 'Software Engineer',
     body:
-      'Building scalable, efficient frontend for a business management platform, with a focus on performance and architecture. Built the Proposals drag-and-drop document builder.',
+      'Working on Aduvi, a business management platform: building a scalable, efficient frontend with a focus on performance and architecture. Built the Proposals drag-and-drop document builder.',
     tags: ['React', 'TypeScript', '@dnd-kit', 'Tiptap'],
   },
   {
@@ -289,6 +335,6 @@ export const navItems = [
   { label: 'Identity', target: 'identity', index: '01' },
   { label: 'Work', target: 'work', index: '02' },
   { label: 'Experience', target: 'experience', index: '03' },
-  { label: 'Lab', target: 'lab', index: '04' },
+  { label: 'Playground', target: 'lab', index: '04' },
   { label: 'Contact', target: 'contact', index: '05' },
 ];

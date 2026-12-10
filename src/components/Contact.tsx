@@ -32,13 +32,13 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section className="contact section" id="contact" ref={root} data-shape="contact" data-chapter="Contact" data-idx="05">
       <div className="section__label mono" data-fade>
-        <span>(05)</span><span>Contact</span><span className="rule" data-line />
+        <span>node_06</span><span>Contact</span><span className="rule" data-line />
         <span>Open to new roles</span>
       </div>
 
-      <SplitText as="h2" className="contact__title" text="LET’S BUILD SOMETHING *MEANINGFUL.*" />
+      <SplitText as="h2" className="contact__title" text="Got a hard problem? *Let’s solve it.*" data-shape-avoid />
 
-      <ul className="contact__links">
+      <ul className="contact__links" data-shape-avoid>
         {links.map((l) => (
           <li key={l.label} data-fade>
             <a

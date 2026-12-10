@@ -44,7 +44,7 @@ function ProjectPanel({ p, reducedMotion }: { p: Project; reducedMotion: boolean
 
       <div className="project__body" data-shape-avoid>
         <div className="project__meta mono" data-fade>
-          <span>({p.index}/{String(projects.length).padStart(2, '0')})</span>
+          <span>run {p.index}/{String(projects.length).padStart(2, '0')}</span>
           <span>{p.kicker}</span>
           <span className="rule" data-line={p.align === 'right' ? 'right' : 'left'} />
         </div>
@@ -152,7 +152,7 @@ export function Work({ reducedMotion }: { reducedMotion: boolean }) {
     <section className="work section" id="work">
       <div className="work__head" ref={head} data-chapter="Work" data-idx="02">
         <div className="section__label mono" data-fade>
-          <span>(02)</span><span>Selected Work</span><span className="rule" data-line />
+          <span>node_03</span><span>Selected Work</span><span className="rule" data-line />
           <span>{String(projects.length).padStart(2, '0')} Projects</span>
         </div>
         <SplitText as="h2" className="work__title display" text="Web, mobile, *automation.*" />
