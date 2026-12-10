@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-//  Playground — "Show me the mess": untangle a client's problem
+//  Playground — two games: "Show me the mess" and "Fix the system"
 // ─────────────────────────────────────────────────────────────
 $ok: #3ddc97;
 $bad: #ff5a5a;
@@ -145,3 +145,172 @@ $bad: #ff5a5a;
 @keyframes messFlow { to { stroke-dashoffset: -16; } }
 @keyframes messJitter { to { stroke-dashoffset: -10; } }
 @keyframes messIn { from { opacity: 0; transform: translateY(10px); } }
+
+// ── game switcher ──
+.games {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 14px;
+  &__tab {
+    display: flex; flex-direction: column; gap: 4px; text-align: left;
+    padding: 14px 18px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(12, 12, 12, 0.6);
+    transition: border-color 0.3s, background 0.3s;
+    &:hover { border-color: var(--dim); }
+    &.is-active { border-color: var(--accent); background: rgba(255, 43, 209, 0.08); }
+  }
+  &__label { font-family: var(--display); font-weight: 700; font-size: clamp(0.95rem, 1.4vw, 1.2rem); letter-spacing: -0.01em; }
+  &__hint { color: var(--dim); font-size: 10px; }
+  &__tab.is-active &__hint { color: var(--accent); }
+  @media (max-width: 760px) { &__tab { padding: 12px 14px; } &__hint { display: none; } }
+}
+
+// ─────────────────────────────────────────────────────────────
+//  "Fix the system" — pipe puzzle
+// ─────────────────────────────────────────────────────────────
+.fix {
+  --tile: clamp(52px, 7.2vw, 92px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(12, 12, 12, 0.78);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  // phones: tiles share the width left after the side labels and gaps
+  @media (max-width: 760px) { --tile: min(58px, calc((100vw - 2 * var(--pad) - 82px - (var(--cols) - 1) * 4px) / var(--cols))); }
+
+  &__bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    @media (max-width: 760px) { grid-template-columns: 1fr auto; gap: 14px; .fix__brief { grid-column: 1 / -1; grid-row: 2; } }
+  }
+  &__levels { display: flex; gap: 6px; }
+  &__level {
+    width: 38px; height: 32px; border-radius: 8px;
+    border: 1px solid var(--line); color: var(--muted);
+    transition: border-color 0.3s, color 0.3s, background 0.3s;
+    &:hover { border-color: var(--dim); color: var(--fg); }
+    &.is-active { border-color: var(--accent); color: var(--fg); background: rgba(255, 43, 209, 0.1); }
+  }
+  &__brief {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    strong { font-weight: 600; font-size: 1.02rem; }
+    span { color: var(--muted); font-size: 0.92rem; }
+  }
+  &__stats {
+    display: flex; gap: 22px; margin: 0;
+    div { display: flex; flex-direction: column; align-items: flex-end; }
+    dt { color: var(--dim); font-size: 10px; }
+    dd { margin: 0; color: var(--fg); font-size: 15px; letter-spacing: 0.04em; }
+  }
+
+  &__board {
+    position: relative;
+    display: grid;
+    place-items: center;
+    gap: 22px;
+    padding: clamp(28px, 5vh, 56px) 12px;
+    background:
+      radial-gradient(50% 60% at 50% 50%, rgba(255, 43, 209, 0.05), transparent 70%),
+      repeating-linear-gradient(0deg, transparent 0 23px, rgba(255, 255, 255, 0.025) 23px 24px),
+      repeating-linear-gradient(90deg, transparent 0 23px, rgba(255, 255, 255, 0.025) 23px 24px);
+  }
+  &__grid { display: grid; gap: 4px; align-items: center; }
+
+  &__tile {
+    position: relative;
+    width: var(--tile); height: var(--tile);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.025);
+    transition: background 0.3s, border-color 0.3s;
+    &:not(:disabled):hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    &:disabled { cursor: default; }
+    &.is-locked { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 6px, transparent 6px 12px); border-style: dashed; }
+    &.is-hint { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 43, 209, 0.25); }
+  }
+  &__spin {
+    position: absolute; inset: 0;
+    transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+    svg { width: 100%; height: 100%; overflow: visible; }
+  }
+  &__lock {
+    position: absolute; left: 4px; bottom: 3px;
+    font-size: 7px; letter-spacing: 0.1em; color: var(--dim);
+    // tiny tiles: the dashed, striped look marks them on its own
+    @media (max-width: 760px) { display: none; }
+  }
+
+  // pipes: a dim bed, and a lit line that fills when data reaches the tile
+  &__pipe-bed, &__pipe { stroke-linecap: round; fill: none; }
+  &__pipe-bed { stroke: rgba(236, 230, 223, 0.18); stroke-width: 9; }
+  &__pipe { stroke: transparent; stroke-width: 5; }
+  &__joint { fill: rgba(236, 230, 223, 0.3); }
+  &__node { fill: #111; stroke: rgba(236, 230, 223, 0.45); stroke-width: 3; }
+  &__tile.is-locked &__pipe-bed { stroke: rgba(236, 230, 223, 0.1); }
+
+  &__tile.is-lit {
+    border-color: rgba(255, 43, 209, 0.22);
+    .fix__pipe-bed { stroke: rgba(255, 43, 209, 0.28); }
+    .fix__pipe { stroke: var(--accent); stroke-dasharray: 6 10; animation: fixFlow 0.9s linear infinite; filter: drop-shadow(0 0 4px rgba(255, 43, 209, 0.8)); }
+    .fix__joint { fill: var(--accent); }
+    .fix__node { stroke: var(--accent); fill: rgba(255, 43, 209, 0.2); }
+  }
+  &.is-still .fix__pipe { animation: none; stroke-dasharray: none; }
+
+  // the problem enters on the left, the outputs wait on the right
+  &__port {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 10px; white-space: nowrap;
+    i { width: 18px; height: 2px; background: currentColor; position: relative; }
+    &--in { justify-self: end; color: var(--accent); i::after { content: ''; position: absolute; right: -2px; top: -3px; border: 4px solid transparent; border-left-color: currentColor; border-right-width: 0; } }
+    &--out { justify-self: start; i { background: var(--dim); } }
+    &--out.is-fed { color: $ok; i { background: $ok; box-shadow: 0 0 8px $ok; } }
+    // phones: labels stand on their side so they barely take any width
+    @media (max-width: 760px) {
+      writing-mode: vertical-rl; font-size: 8px; gap: 4px;
+      &--in { transform: rotate(180deg); }
+      i { width: 2px; height: 8px; }
+      &--in i::after { display: none; }
+    }
+  }
+
+  &__result { min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  &__win {
+    display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 0;
+    .mono { color: $ok; }
+  }
+  &__outro { margin: 0; color: var(--fg); max-width: 46ch; }
+  &__link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  &.is-solved &__grid { animation: fixWin 0.9s ease-out; }
+
+  &__controls {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 14px 22px; border-top: 1px solid var(--line);
+    @media (max-width: 760px) { flex-direction: column; align-items: stretch; .fix__help { text-align: center; } }
+  }
+  &__help { color: var(--dim); font-size: 10px; }
+  &__actions { display: flex; gap: 8px; justify-content: center; }
+  &__btn {
+    padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg);
+    transition: border-color 0.3s, background 0.3s;
+    &:hover:not(:disabled) { border-color: var(--accent); }
+    &:disabled { opacity: 0.4; cursor: default; }
+    &--accent { border-color: var(--accent); background: rgba(255, 43, 209, 0.12); }
+  }
+}
+
+@keyframes fixFlow { to { stroke-dashoffset: -16; } }
+@keyframes fixWin {
+  0% { filter: none; }
+  30% { filter: drop-shadow(0 0 18px rgba(255, 43, 209, 0.6)); }
+  100% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fix__spin { transition: none; }
+  .fix__pipe { animation: none !important; }
+  .fix.is-solved .fix__grid { animation: none; }
+}
